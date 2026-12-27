@@ -33,6 +33,7 @@ env:
 jobs:
   watch:
     name: Saat uygulaması
+    if: false
     runs-on: macos-latest
     timeout-minutes: 30
     defaults:
@@ -67,6 +68,7 @@ jobs:
   # göstermez: sorunsuz derlenen bir sürüm saatte siyah ekranda kalabilir.
   simulator:
     name: Saati simülatörde aç
+    if: false
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -110,8 +112,12 @@ jobs:
           retention-days: 14
 
   iphone:
-    name: iPhone uygulaması (saat gömülü)
-    runs-on: macos-latest
+    name: iPhone uygulaması (${{ matrix.mac }})
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -154,6 +160,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch' && github.event.repository.fork
         with:
-          name: openTO66-imzasiz-ipa
+          name: openTO66-imzasiz-ipa-${{ matrix.mac }}
           path: ${{ runner.temp }}/ipa/openTO66-imzasiz.ipa
           retention-days: 14
